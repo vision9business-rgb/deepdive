@@ -1,0 +1,950 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Deep Dive — Conversation's That Matter</title>
+  <meta name="description" content="Deep Dive — A platform for honest, long-form conversations with people who have genuinely earned their expertise. Conversation's that matter." />
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700;800;900&display=swap" rel="stylesheet" />
+  <script src="https://cdn.tailwindcss.com"></script>
+  <style>
+    /* ---- Agatho font (logo only) ---- */
+    @font-face {
+      font-family: 'Agatho';
+      src: url('Agatho-Regular.otf') format('opentype'),
+           url('Agatho-Regular.ttf') format('truetype'),
+           url('Agatho_ Light.otf') format('opentype');
+      font-weight: normal;
+      font-style: normal;
+      font-display: swap;
+    }
+    .logo-text {
+      font-family: 'Agatho', 'Georgia', serif;
+      letter-spacing: 0.04em;
+    }
+    :root {
+      --blue: #3a5afe;
+      --black: #000000;
+      --white: #ffffff;
+      --gray: #111111;
+      --gray-mid: #1a1a1a;
+      --gray-light: #2a2a2a;
+      --text-muted: rgba(255,255,255,0.5);
+    }
+
+    *, *::before, *::after { box-sizing: border-box; }
+
+    html, body {
+      margin: 0;
+      background: #000;
+      color: #fff;
+      font-family: 'Inter', 'Helvetica Neue', Helvetica, Arial, sans-serif;
+      -webkit-font-smoothing: antialiased;
+      scroll-behavior: smooth;
+      overflow-x: hidden;
+    }
+
+    /* ---- Animations ---- */
+    @keyframes fadeUp {
+      from { opacity: 0; transform: translateY(30px); }
+      to   { opacity: 1; transform: translateY(0); }
+    }
+    @keyframes fadeIn {
+      from { opacity: 0; }
+      to   { opacity: 1; }
+    }
+    @keyframes marquee {
+      from { transform: translateX(0); }
+      to   { transform: translateX(-50%); }
+    }
+    @keyframes pulse-dot {
+      0%, 100% { opacity: 1; transform: scale(1); }
+      50% { opacity: 0.5; transform: scale(0.85); }
+    }
+
+    /* Floating orb drift */
+    @keyframes floatOrb1 {
+      0%   { transform: translate(0, 0) scale(1); }
+      33%  { transform: translate(40px, -30px) scale(1.08); }
+      66%  { transform: translate(-20px, 20px) scale(0.95); }
+      100% { transform: translate(0, 0) scale(1); }
+    }
+    @keyframes floatOrb2 {
+      0%   { transform: translate(0, 0) scale(1); }
+      40%  { transform: translate(-50px, 30px) scale(1.1); }
+      80%  { transform: translate(30px, -20px) scale(0.9); }
+      100% { transform: translate(0, 0) scale(1); }
+    }
+    @keyframes floatOrb3 {
+      0%   { transform: translate(0, 0) scale(1); }
+      50%  { transform: translate(20px, 40px) scale(1.05); }
+      100% { transform: translate(0, 0) scale(1); }
+    }
+
+    /* Glitch keyframes */
+    @keyframes glitch1 {
+      0%   { clip-path: inset(0 0 96% 0); transform: translate(-4px, 0); }
+      20%  { clip-path: inset(30% 0 50% 0); transform: translate(4px, 0); }
+      40%  { clip-path: inset(70% 0 10% 0); transform: translate(-2px, 0); }
+      60%  { clip-path: inset(50% 0 30% 0); transform: translate(3px, 0); }
+      80%  { clip-path: inset(10% 0 80% 0); transform: translate(-3px, 0); }
+      100% { clip-path: inset(96% 0 0 0); transform: translate(0, 0); }
+    }
+    @keyframes glitch2 {
+      0%   { clip-path: inset(80% 0 5% 0); transform: translate(4px, 0); color: #ff4d6d; }
+      25%  { clip-path: inset(20% 0 60% 0); transform: translate(-4px, 0); color: #3a5afe; }
+      50%  { clip-path: inset(60% 0 20% 0); transform: translate(3px, 0); color: #ff4d6d; }
+      75%  { clip-path: inset(5% 0 80% 0); transform: translate(-3px, 0); color: #3a5afe; }
+      100% { clip-path: inset(80% 0 5% 0); transform: translate(4px, 0); color: #ff4d6d; }
+    }
+
+    /* Ripple */
+    @keyframes rippleOut {
+      from { transform: scale(0); opacity: 0.5; }
+      to   { transform: scale(3.5); opacity: 0; }
+    }
+
+    /* Stagger reveal for child cards */
+    .stagger-cards > * {
+      opacity: 0;
+      transform: translateY(32px);
+      transition: opacity 0.6s cubic-bezier(0.22,1,0.36,1), transform 0.6s cubic-bezier(0.22,1,0.36,1);
+    }
+    .stagger-cards.visible > *:nth-child(1) { transition-delay: 0s; }
+    .stagger-cards.visible > *:nth-child(2) { transition-delay: 0.08s; }
+    .stagger-cards.visible > *:nth-child(3) { transition-delay: 0.16s; }
+    .stagger-cards.visible > *:nth-child(4) { transition-delay: 0.24s; }
+    .stagger-cards.visible > *:nth-child(5) { transition-delay: 0.32s; }
+    .stagger-cards.visible > *:nth-child(6) { transition-delay: 0.40s; }
+    .stagger-cards.visible > * { opacity: 1; transform: translateY(0); }
+
+    /* Glitch word wrapper */
+    .glitch-wrap {
+      position: relative;
+      display: inline-block;
+    }
+    .glitch-wrap::before,
+    .glitch-wrap::after {
+      content: attr(data-text);
+      position: absolute;
+      left: 0; top: 0;
+      width: 100%; height: 100%;
+      opacity: 0;
+    }
+    .glitch-wrap:hover::before {
+      animation: glitch1 0.4s steps(1) forwards;
+      opacity: 1;
+      color: #3a5afe;
+    }
+    .glitch-wrap:hover::after {
+      animation: glitch2 0.4s steps(1) forwards;
+      opacity: 1;
+    }
+
+    /* Ripple host */
+    .ripple-host { position: relative; overflow: hidden; }
+    .ripple-circle {
+      position: absolute;
+      border-radius: 50%;
+      background: rgba(255,255,255,0.3);
+      pointer-events: none;
+      animation: rippleOut 0.55s ease-out forwards;
+      transform-origin: center;
+    }
+
+    /* Cursor glow */
+    #cursor-glow {
+      position: fixed;
+      width: 320px;
+      height: 320px;
+      border-radius: 50%;
+      background: radial-gradient(circle, rgba(58,90,254,0.13) 0%, transparent 70%);
+      pointer-events: none;
+      z-index: 9999;
+      transform: translate(-50%, -50%);
+      transition: left 0.12s ease, top 0.12s ease;
+      will-change: left, top;
+    }
+
+    /* Scroll progress bar */
+    #scroll-bar {
+      position: fixed;
+      top: 0; left: 0;
+      height: 2px;
+      background: #3a5afe;
+      z-index: 9999;
+      width: 0%;
+      transition: width 0.1s linear;
+      box-shadow: 0 0 8px rgba(58,90,254,0.8);
+    }
+
+    .anim-fade-up  { animation: fadeUp 0.75s cubic-bezier(0.22,1,0.36,1) both; }
+    .anim-fade-up2 { animation: fadeUp 0.75s 0.15s cubic-bezier(0.22,1,0.36,1) both; }
+    .anim-fade-up3 { animation: fadeUp 0.75s 0.3s  cubic-bezier(0.22,1,0.36,1) both; }
+    .anim-fade-in  { animation: fadeIn 0.5s ease both; }
+
+    .pulse-dot { animation: pulse-dot 2s ease-in-out infinite; }
+
+    /* Scroll reveal */
+    .reveal {
+      opacity: 0;
+      transform: translateY(28px);
+      transition: opacity 0.7s cubic-bezier(0.22,1,0.36,1), transform 0.7s cubic-bezier(0.22,1,0.36,1);
+    }
+    .reveal.visible { opacity: 1; transform: translateY(0); }
+
+    /* Drawer transition */
+    #mobile-drawer { transition: transform 0.5s cubic-bezier(0.22,1,0.36,1); }
+    #mobile-overlay { transition: opacity 0.3s ease; }
+
+    /* Card hover lift */
+    .card-lift { transition: transform 0.3s cubic-bezier(0.22,1,0.36,1), box-shadow 0.3s ease; }
+    .card-lift:hover { transform: translateY(-4px); box-shadow: 0 12px 40px rgba(58,90,254,0.18); }
+
+    /* Marquee */
+    .marquee-track {
+      display: flex;
+      width: max-content;
+      animation: marquee 24s linear infinite;
+    }
+
+    /* Blue glow */
+    .blue-glow { box-shadow: 0 0 40px rgba(58,90,254,0.35); }
+
+    /* Horizontal rule accent */
+    .rule-blue { border: none; border-top: 1px solid rgba(58,90,254,0.3); }
+
+    /* Pill tag */
+    .pill {
+      display: inline-flex; align-items: center; gap: 6px;
+      background: rgba(58,90,254,0.12);
+      border: 1px solid rgba(58,90,254,0.35);
+      color: #3a5afe;
+      font-size: 11px; font-weight: 600;
+      letter-spacing: 0.1em; text-transform: uppercase;
+      padding: 4px 12px; border-radius: 999px;
+    }
+
+    /* Navbar scroll */
+    #navbar { transition: background 0.3s, box-shadow 0.3s; }
+    #navbar.scrolled {
+      background: rgba(0,0,0,0.92) !important;
+      backdrop-filter: blur(20px);
+      box-shadow: 0 1px 0 rgba(255,255,255,0.06);
+    }
+
+    /* Button */
+    .btn-blue {
+      background: #3a5afe; color: #fff;
+      font-size: 13px; font-weight: 700;
+      padding: 12px 24px; border-radius: 999px;
+      border: none; cursor: pointer;
+      transition: background 0.2s, transform 0.15s;
+      text-decoration: none;
+      display: inline-flex; align-items: center; justify-content: center;
+      min-height: 44px; /* touch-friendly */
+    }
+    .btn-blue:hover { background: #2244e0; transform: scale(1.02); }
+
+    .btn-outline {
+      background: transparent; color: #fff;
+      font-size: 13px; font-weight: 700;
+      padding: 12px 24px; border-radius: 999px;
+      border: 1px solid rgba(255,255,255,0.2);
+      cursor: pointer;
+      transition: border-color 0.2s, color 0.2s;
+      text-decoration: none;
+      display: inline-flex; align-items: center; justify-content: center;
+      min-height: 44px; /* touch-friendly */
+    }
+    .btn-outline:hover { border-color: #3a5afe; color: #3a5afe; }
+
+    /* IG-style post card */
+    .ig-card {
+      background: #111;
+      border: 1px solid #222;
+      border-radius: 16px;
+      overflow: hidden;
+      padding: 28px 24px 32px;
+      display: flex; flex-direction: column; gap: 12px;
+    }
+
+    /* Process step number */
+    .step-num {
+      font-size: 11px; font-weight: 700;
+      letter-spacing: 0.08em; color: #3a5afe;
+      text-transform: uppercase;
+    }
+
+    /* ===== MOBILE-SPECIFIC STYLES ===== */
+
+    /* Hero text sizing */
+    .hero-title {
+      font-size: clamp(2.2rem, 10vw, 6rem);
+      font-weight: 800;
+      line-height: 0.95;
+      letter-spacing: -0.04em;
+      color: #fff;
+      margin: 0 0 20px;
+    }
+
+    .hero-sub {
+      font-size: clamp(14px, 3.5vw, 18px);
+      color: rgba(255,255,255,0.5);
+      max-width: 400px;
+      line-height: 1.7;
+      margin: 0 auto 36px;
+    }
+
+    /* Section heading */
+    .section-h2 {
+      font-size: clamp(1.8rem, 7vw, 4rem);
+      font-weight: 800;
+      line-height: 0.95;
+      letter-spacing: -0.04em;
+      color: #fff;
+    }
+
+    /* Hero bottom strip — stacks on mobile */
+    .hero-bottom {
+      width: 100%;
+      padding: 20px 16px 24px;
+      display: flex;
+      flex-direction: column;
+      gap: 20px;
+      border-top: 1px solid rgba(255,255,255,0.06);
+      position: relative;
+      z-index: 10;
+    }
+
+    .hero-signal-block {
+      display: flex;
+      flex-direction: column;
+      gap: 10px;
+    }
+
+    .hero-episode-hint {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+    }
+
+    @media (min-width: 640px) {
+      .hero-bottom {
+        flex-direction: row;
+        justify-content: space-between;
+        align-items: flex-end;
+        padding: 24px 24px 32px;
+      }
+      .hero-title { text-align: center; }
+      .hero-sub { text-align: center; }
+    }
+
+    @media (min-width: 768px) {
+      .ig-card { padding: 32px 28px 36px; }
+    }
+
+    /* Touch-friendly nav links in drawer */
+    #drawer-links a {
+      min-height: 56px;
+      display: flex;
+      align-items: center;
+    }
+
+    /* Smooth link transitions */
+    a { -webkit-tap-highlight-color: transparent; }
+
+    /* Apply button large on mobile */
+    .apply-btn-hero {
+      width: 100%;
+      max-width: 280px;
+      padding: 14px 28px;
+      font-size: 15px;
+    }
+
+    @media (min-width: 640px) {
+      .apply-btn-hero {
+        width: auto;
+        max-width: none;
+        font-size: 13px;
+        padding: 12px 24px;
+      }
+    }
+
+    /* Section padding mobile */
+    .section-pad {
+      padding: 72px 16px;
+    }
+    @media (min-width: 768px) {
+      .section-pad { padding: 100px 24px; }
+    }
+
+    /* Grid gaps on mobile */
+    .cards-grid {
+      display: grid;
+      grid-template-columns: 1fr;
+      gap: 12px;
+    }
+    @media (min-width: 520px) {
+      .cards-grid { grid-template-columns: repeat(2, 1fr); }
+    }
+    @media (min-width: 900px) {
+      .cards-grid-3 { grid-template-columns: repeat(3, 1fr); }
+      .cards-grid-4 { grid-template-columns: repeat(4, 1fr); }
+    }
+    @media (min-width: 700px) {
+      .cards-grid-2 { grid-template-columns: repeat(2, 1fr); }
+    }
+
+    /* Pull quote on mobile */
+    .pullquote {
+      font-size: clamp(1.2rem, 5vw, 2.8rem);
+      font-weight: 800;
+      line-height: 1.1;
+      letter-spacing: -0.03em;
+      color: #fff;
+      max-width: 740px;
+      margin: 0 auto 16px;
+    }
+
+    /* CTA section */
+    .cta-h2 {
+      font-size: clamp(1.8rem, 8vw, 4rem);
+      font-weight: 800;
+      line-height: 0.95;
+      letter-spacing: -0.04em;
+      color: #fff;
+      margin: 0 0 20px;
+    }
+  </style>
+</head>
+<body>
+<!-- Scroll progress bar -->
+<div id="scroll-bar"></div>
+
+<!-- Cursor glow (desktop only) -->
+<div id="cursor-glow"></div>
+
+<!-- ===================== NAV ===================== -->
+<nav id="navbar" class="fixed top-0 left-0 right-0 z-50 flex items-center justify-between px-4 sm:px-6 md:px-10 py-4 sm:py-5">
+  <a href="#" style="text-decoration:none;display:flex;align-items:center;gap:8px;">
+    <span class="logo-text" style="font-size:20px;font-weight:normal;color:#fff;">
+      DEEP DIVE<sup style="font-size:8px;font-family:'Inter',sans-serif;font-weight:600;color:#3a5afe;vertical-align:super;">TM</sup>
+    </span>
+  </a>
+
+  <!-- Desktop pill nav -->
+  <div id="desktop-nav" style="display:none;">
+    <div style="display:flex;align-items:center;gap:4px;background:rgba(255,255,255,0.06);backdrop-filter:blur(16px);border-radius:999px;padding:4px 4px 4px 24px;border:1px solid rgba(255,255,255,0.1);">
+      <a href="#problem" style="font-size:13px;font-weight:600;color:#fff;text-decoration:none;padding:8px 12px;border-radius:999px;transition:color 0.2s;" onmouseover="this.style.color='#3a5afe'" onmouseout="this.style.color='#fff'">The Problem</a>
+      <a href="#topics"  style="font-size:13px;font-weight:500;color:rgba(255,255,255,0.55);text-decoration:none;padding:8px 12px;border-radius:999px;transition:color 0.2s;" onmouseover="this.style.color='#fff'" onmouseout="this.style.color='rgba(255,255,255,0.55)'">Topics</a>
+      <a href="#process" style="font-size:13px;font-weight:500;color:rgba(255,255,255,0.55);text-decoration:none;padding:8px 12px;border-radius:999px;transition:color 0.2s;" onmouseover="this.style.color='#fff'" onmouseout="this.style.color='rgba(255,255,255,0.55)'">The Process</a>
+      <a href="#guests"  style="font-size:13px;font-weight:500;color:rgba(255,255,255,0.55);text-decoration:none;padding:8px 12px;border-radius:999px;transition:color 0.2s;" onmouseover="this.style.color='#fff'" onmouseout="this.style.color='rgba(255,255,255,0.55)'">Who We Feature</a>
+      <a href="mailto:vision9business@gmail.com?subject=Guest%20Application%20%E2%80%94%20Deep%20Dive&body=Hi%20Deep%20Dive%20team%2C%0A%0AI%27d%20love%20to%20apply%20as%20a%20guest%20on%20Deep%20Dive.%0A%0AHere%27s%20a%20bit%20about%20me%3A%0A%0AName%3A%20%0AExpertise%2FBackground%3A%20%0AWhat%20I%27d%20love%20to%20discuss%3A%20%0A%0ALooking%20forward%20to%20the%20conversation." class="btn-blue" style="margin-left:8px;font-size:12px;padding:9px 20px;min-height:36px;">Apply as Guest</a>
+    </div>
+  </div>
+
+  <!-- Right: hamburger always visible on mobile -->
+  <div style="display:flex;align-items:center;gap:12px;">
+    <a id="nav-listen" href="#listen" style="display:none;font-size:13px;font-weight:500;color:rgba(255,255,255,0.7);text-decoration:none;gap:6px;align-items:center;transition:color 0.2s;" onmouseover="this.style.color='#fff'" onmouseout="this.style.color='rgba(255,255,255,0.7)'">
+      <svg width="13" height="13" fill="white" viewBox="0 0 24 24"><polygon points="5 3 19 12 5 21 5 3"/></svg> Listen
+    </a>
+    <button id="hamburger" onclick="toggleMenu()" style="display:flex;align-items:center;justify-content:center;width:42px;height:42px;border-radius:999px;background:rgba(255,255,255,0.07);border:1px solid rgba(255,255,255,0.12);cursor:pointer;position:relative;" aria-label="Menu">
+      <svg id="icon-menu" width="18" height="18" fill="none" stroke="white" stroke-width="2" viewBox="0 0 24 24" style="position:absolute;transition:all 0.3s;">
+        <line x1="3" y1="6" x2="21" y2="6"/><line x1="3" y1="12" x2="21" y2="12"/><line x1="3" y1="18" x2="21" y2="18"/>
+      </svg>
+      <svg id="icon-x" width="18" height="18" fill="none" stroke="white" stroke-width="2" viewBox="0 0 24 24" style="position:absolute;transition:all 0.3s;opacity:0;transform:rotate(-90deg) scale(0.5);">
+        <line x1="18" y1="6" x2="6" y2="18"/><line x1="6" y1="6" x2="18" y2="18"/>
+      </svg>
+    </button>
+  </div>
+</nav>
+
+<!-- Mobile overlay -->
+<div id="mobile-overlay" style="position:fixed;inset:0;z-index:40;opacity:0;pointer-events:none;" onclick="toggleMenu()">
+  <div style="position:absolute;inset:0;background:rgba(0,0,0,0.7);backdrop-filter:blur(6px);"></div>
+</div>
+
+<!-- Mobile drawer -->
+<div id="mobile-drawer" style="position:fixed;top:0;right:0;bottom:0;z-index:50;width:85%;max-width:360px;background:#0a0a0a;border-left:1px solid #1a1a1a;transform:translateX(100%);display:flex;flex-direction:column;padding:88px 28px 40px;">
+  <div id="drawer-links" style="display:flex;flex-direction:column;gap:0;">
+    <a href="#problem" onclick="toggleMenu()" style="font-size:24px;font-weight:800;color:#fff;text-decoration:none;padding:14px 0;border-bottom:1px solid #1a1a1a;opacity:0;transform:translateX(32px);transition:all 0.5s;">The Problem</a>
+    <a href="#topics"  onclick="toggleMenu()" style="font-size:24px;font-weight:800;color:#fff;text-decoration:none;padding:14px 0;border-bottom:1px solid #1a1a1a;opacity:0;transform:translateX(32px);transition:all 0.5s;">Topics</a>
+    <a href="#process" onclick="toggleMenu()" style="font-size:24px;font-weight:800;color:#fff;text-decoration:none;padding:14px 0;border-bottom:1px solid #1a1a1a;opacity:0;transform:translateX(32px);transition:all 0.5s;">The Process</a>
+    <a href="#guests"  onclick="toggleMenu()" style="font-size:24px;font-weight:800;color:#fff;text-decoration:none;padding:14px 0;border-bottom:1px solid #1a1a1a;opacity:0;transform:translateX(32px);transition:all 0.5s;">Who We Feature</a>
+    <a href="#apply"   onclick="toggleMenu()" style="font-size:24px;font-weight:800;color:#fff;text-decoration:none;padding:14px 0;border-bottom:1px solid #1a1a1a;opacity:0;transform:translateX(32px);transition:all 0.5s;">Apply</a>
+  </div>
+  <div id="drawer-cta" style="margin-top:32px;display:flex;flex-direction:column;gap:14px;opacity:0;transform:translateX(32px);transition:all 0.5s;">
+    <a href="mailto:vision9business@gmail.com?subject=Guest%20Application%20%E2%80%94%20Deep%20Dive&body=Hi%20Deep%20Dive%20team%2C%0A%0AI%27d%20love%20to%20apply%20as%20a%20guest%20on%20Deep%20Dive.%0A%0AHere%27s%20a%20bit%20about%20me%3A%0A%0AName%3A%20%0AExpertise%2FBackground%3A%20%0AWhat%20I%27d%20love%20to%20discuss%3A%20%0A%0ALooking%20forward%20to%20the%20conversation." onclick="toggleMenu()" class="btn-blue" style="text-align:center;font-size:15px;padding:14px 24px;">Apply as Guest</a>
+    <p style="font-size:12px;color:rgba(255,255,255,0.3);text-align:center;margin:0;">Opens your email app</p>
+  </div>
+</div>
+
+<!-- ===================== HERO ===================== -->
+<section id="home" style="position:relative;width:100%;min-height:100svh;overflow:hidden;background:#000;display:flex;flex-direction:column;">
+  <!-- Floating ambient orbs -->
+  <div style="position:absolute;top:-10%;right:-5%;width:480px;height:480px;background:radial-gradient(ellipse,rgba(58,90,254,0.22) 0%,transparent 70%);pointer-events:none;animation:floatOrb1 18s ease-in-out infinite;"></div>
+  <div style="position:absolute;bottom:10%;left:-8%;width:360px;height:360px;background:radial-gradient(ellipse,rgba(58,90,254,0.12) 0%,transparent 70%);pointer-events:none;animation:floatOrb2 22s ease-in-out infinite;"></div>
+  <div style="position:absolute;top:40%;left:30%;width:240px;height:240px;background:radial-gradient(ellipse,rgba(58,90,254,0.07) 0%,transparent 70%);pointer-events:none;animation:floatOrb3 14s ease-in-out infinite;"></div>
+  <!-- Subtle grid -->
+  <div style="position:absolute;inset:0;background-image:linear-gradient(rgba(255,255,255,0.025) 1px,transparent 1px),linear-gradient(90deg,rgba(255,255,255,0.025) 1px,transparent 1px);background-size:80px 80px;pointer-events:none;"></div>
+
+  <!-- Nav spacer -->
+  <div style="height:72px;flex-shrink:0;"></div>
+
+  <!-- Hero body -->
+  <div style="flex:1;display:flex;flex-direction:column;align-items:center;justify-content:center;text-align:center;padding:40px 20px 48px;position:relative;z-index:10;">
+    <div class="anim-fade-in pill" style="margin-bottom:24px;">
+      <span class="pulse-dot" style="display:inline-block;width:8px;height:8px;background:#3a5afe;border-radius:999px;"></span>
+      Credibility-first media
+    </div>
+
+    <h1 class="hero-title anim-fade-up">
+      Conversation's<br/><span style="color:#3a5afe;">that matter.</span>
+    </h1>
+
+    <p class="hero-sub anim-fade-up2">
+      A platform for honest, long-form conversations with people who have genuinely earned their expertise.
+    </p>
+
+    <div class="anim-fade-up3" style="display:flex;align-items:center;gap:14px;flex-wrap:wrap;justify-content:center;">
+      <a href="mailto:vision9business@gmail.com?subject=Guest%20Application%20%E2%80%94%20Deep%20Dive&body=Hi%20Deep%20Dive%20team%2C%0A%0AI%27d%20love%20to%20apply%20as%20a%20guest%20on%20Deep%20Dive.%0A%0AHere%27s%20a%20bit%20about%20me%3A%0A%0AName%3A%20%0AExpertise%2FBackground%3A%20%0AWhat%20I%27d%20love%20to%20discuss%3A%20%0A%0ALooking%20forward%20to%20the%20conversation." class="btn-blue apply-btn-hero">Apply as Guest</a>
+      <a href="#problem" style="font-size:13px;font-weight:600;color:rgba(255,255,255,0.6);text-decoration:none;transition:color 0.2s;padding:8px 4px;" onmouseover="this.style.color='#fff'" onmouseout="this.style.color='rgba(255,255,255,0.6)'">Why it matters →</a>
+    </div>
+  </div>
+
+  <!-- Hero bottom strip — stacks on mobile, row on desktop -->
+  <div class="hero-bottom" style="position:relative;z-index:10;">
+    <!-- Signal block -->
+    <div class="hero-signal-block">
+      <div style="display:flex;align-items:center;gap:8px;color:#3a5afe;">
+        <svg width="14" height="14" fill="#3a5afe" viewBox="0 0 24 24"><polygon points="13 2 3 14 12 14 11 22 21 10 12 10 13 2"/></svg>
+        <span style="font-size:12px;font-weight:700;letter-spacing:0.05em;text-transform:uppercase;">Signal not noise<sup style="font-size:8px;">TM</sup></span>
+      </div>
+      <p style="font-size:11px;color:rgba(255,255,255,0.4);line-height:1.7;margin:0;max-width:260px;">
+        Every episode is chosen for depth — built to stay relevant five years from now.
+      </p>
+      <div style="display:flex;align-items:center;gap:14px;flex-wrap:wrap;">
+        <a id="listen" href="#topics" style="display:flex;align-items:center;gap:8px;font-size:12px;font-weight:700;color:#fff;text-decoration:none;background:#3a5afe;padding:9px 18px;border-radius:999px;transition:background 0.2s;min-height:40px;" onmouseover="this.style.background='#2244e0'" onmouseout="this.style.background='#3a5afe'">
+          <svg width="10" height="10" fill="white" viewBox="0 0 24 24"><polygon points="5 3 19 12 5 21 5 3"/></svg> Listen
+        </a>
+        <a href="#process" style="font-size:12px;font-weight:600;color:rgba(255,255,255,0.5);text-decoration:none;padding:8px 0;" onmouseover="this.style.color='#fff'" onmouseout="this.style.color='rgba(255,255,255,0.5)'">How it works →</a>
+      </div>
+    </div>
+
+    <!-- Episode hint -->
+    <div class="hero-episode-hint">
+      <button style="width:36px;height:36px;border-radius:999px;background:rgba(255,255,255,0.1);border:none;cursor:pointer;display:flex;align-items:center;justify-content:center;transition:background 0.2s;flex-shrink:0;" onmouseover="this.style.background='rgba(58,90,254,0.4)'" onmouseout="this.style.background='rgba(255,255,255,0.1)'" aria-label="Play latest episode">
+        <svg width="11" height="11" fill="white" viewBox="0 0 24 24" style="margin-left:2px;"><polygon points="5 3 19 12 5 21 5 3"/></svg>
+      </button>
+      <div>
+        <p style="font-size:12px;font-weight:600;color:rgba(255,255,255,0.8);margin:0 0 2px;">Latest Episode</p>
+        <p style="font-size:11px;color:rgba(255,255,255,0.35);margin:0;">60 min</p>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- ===================== MARQUEE ===================== -->
+<div style="background:#3a5afe;padding:13px 0;overflow:hidden;border-top:1px solid rgba(255,255,255,0.1);border-bottom:1px solid rgba(255,255,255,0.1);">
+  <div class="marquee-track" style="white-space:nowrap;" aria-hidden="true">
+    <span style="font-size:11px;font-weight:700;letter-spacing:0.12em;text-transform:uppercase;color:#fff;padding:0 32px;">News is Fake</span>
+    <span style="font-size:11px;font-weight:700;letter-spacing:0.12em;text-transform:uppercase;color:rgba(255,255,255,0.5);padding:0 16px;">·</span>
+    <span style="font-size:11px;font-weight:700;letter-spacing:0.12em;text-transform:uppercase;color:#fff;padding:0 32px;">Social Media is SH*T</span>
+    <span style="font-size:11px;font-weight:700;letter-spacing:0.12em;text-transform:uppercase;color:rgba(255,255,255,0.5);padding:0 16px;">·</span>
+    <span style="font-size:11px;font-weight:700;letter-spacing:0.12em;text-transform:uppercase;color:#fff;padding:0 32px;">Reality is D*AD</span>
+    <span style="font-size:11px;font-weight:700;letter-spacing:0.12em;text-transform:uppercase;color:rgba(255,255,255,0.5);padding:0 16px;">·</span>
+    <span style="font-size:11px;font-weight:700;letter-spacing:0.12em;text-transform:uppercase;color:#fff;padding:0 32px;">Signal not Noise</span>
+    <span style="font-size:11px;font-weight:700;letter-spacing:0.12em;text-transform:uppercase;color:rgba(255,255,255,0.5);padding:0 16px;">·</span>
+    <!-- duplicate for seamless loop -->
+    <span style="font-size:11px;font-weight:700;letter-spacing:0.12em;text-transform:uppercase;color:#fff;padding:0 32px;">News is Fake</span>
+    <span style="font-size:11px;font-weight:700;letter-spacing:0.12em;text-transform:uppercase;color:rgba(255,255,255,0.5);padding:0 16px;">·</span>
+    <span style="font-size:11px;font-weight:700;letter-spacing:0.12em;text-transform:uppercase;color:#fff;padding:0 32px;">Social Media is SH*T</span>
+    <span style="font-size:11px;font-weight:700;letter-spacing:0.12em;text-transform:uppercase;color:rgba(255,255,255,0.5);padding:0 16px;">·</span>
+    <span style="font-size:11px;font-weight:700;letter-spacing:0.12em;text-transform:uppercase;color:#fff;padding:0 32px;">Reality is D*AD</span>
+    <span style="font-size:11px;font-weight:700;letter-spacing:0.12em;text-transform:uppercase;color:rgba(255,255,255,0.5);padding:0 16px;">·</span>
+    <span style="font-size:11px;font-weight:700;letter-spacing:0.12em;text-transform:uppercase;color:#fff;padding:0 32px;">Signal not Noise</span>
+    <span style="font-size:11px;font-weight:700;letter-spacing:0.12em;text-transform:uppercase;color:rgba(255,255,255,0.5);padding:0 16px;">·</span>
+  </div>
+</div>
+
+<!-- ===================== PROBLEM ===================== -->
+<section id="problem" class="section-pad" style="max-width:1200px;margin:0 auto;">
+  <div class="reveal pill" style="margin-bottom:20px;">The Problem</div>
+  <h2 class="reveal section-h2" style="margin:0 0 48px;max-width:800px;">
+    The internet is full of noise.<br/><span style="color:#3a5afe;">Not signal.</span>
+  </h2>
+
+  <!-- 3 IG-style post cards -->
+  <div class="stagger-cards cards-grid cards-grid-3" style="margin-bottom:16px;">
+    <div class="ig-card card-lift" style="background:#000;border-color:#1a1a1a;">
+      <p style="font-size:20px;font-weight:500;color:#fff;line-height:1.2;margin:0;">News is</p>
+      <p class="glitch-wrap" data-text="Fake" style="font-size:clamp(38px,10vw,52px);font-weight:900;color:#3a5afe;line-height:1;margin:0;letter-spacing:-0.03em;">Fake</p>
+      <hr class="rule-blue" style="margin:8px 0;"/>
+      <p style="font-size:12px;color:rgba(255,255,255,0.45);line-height:1.7;margin:0;">Degrees are worthless. Humanity is isolated. We cover the real truth on DD and are building the antidote on <strong style="color:#fff;">REALITY</strong>.</p>
+      <span style="font-size:11px;color:#3a5afe;font-weight:700;margin-top:4px;">@Deepdive.9</span>
+    </div>
+    <div class="ig-card card-lift" style="background:#3a5afe;">
+      <p style="font-size:20px;font-weight:500;color:#fff;line-height:1.2;margin:0;">Social Media is</p>
+      <p class="glitch-wrap" data-text="SH*T" style="font-size:clamp(38px,10vw,52px);font-weight:900;color:#000;line-height:1;margin:0;letter-spacing:-0.03em;">SH*T</p>
+      <hr style="border:none;border-top:1px solid rgba(0,0,0,0.2);margin:8px 0;"/>
+      <p style="font-size:12px;color:rgba(0,0,0,0.65);line-height:1.7;margin:0;">Viral doesn't mean <strong style="color:#000;">valuable.</strong> We break down culture, technology, power, media and the future without the <strong style="color:#000;">fake motivation.</strong> DD is built for people who want clarity in a world addicted to <strong style="color:#000;">distraction.</strong></p>
+      <span style="font-size:11px;color:#000;font-weight:700;margin-top:4px;opacity:0.7;">@Deepdive.9</span>
+    </div>
+    <div class="ig-card card-lift" style="background:#fff;">
+      <p style="font-size:20px;font-weight:500;color:#000;line-height:1.2;margin:0;">Reality is</p>
+      <p class="glitch-wrap" data-text="D*AD!" style="font-size:clamp(38px,10vw,52px);font-weight:900;color:#000;line-height:1;margin:0;letter-spacing:-0.03em;">D*AD!</p>
+      <hr style="border:none;border-top:1px solid rgba(0,0,0,0.12);margin:8px 0;"/>
+      <p style="font-size:12px;color:rgba(0,0,0,0.5);line-height:1.7;margin:0;"><strong style="color:#000;">Reality feels artificial.</strong> People chase trends, outrage and validation while losing connection with meaning, purpose and real life. DD explores the systems, ideas and patterns shaping modern culture beneath the surface.</p>
+      <span style="font-size:11px;color:#3a5afe;font-weight:700;margin-top:4px;">@Deepdive.9</span>
+    </div>
+  </div>
+
+  <!-- Noise vs Signal -->
+  <div class="reveal cards-grid cards-grid-2" style="margin-top:12px;">
+    <div style="background:#111;border:1px solid #222;border-radius:20px;padding:28px 24px;">
+      <p style="font-size:11px;font-weight:700;letter-spacing:0.12em;text-transform:uppercase;color:rgba(255,255,255,0.3);margin:0 0 20px;">The usual noise</p>
+      <ul style="list-style:none;margin:0;padding:0;display:flex;flex-direction:column;gap:14px;">
+        <li style="display:flex;align-items:flex-start;gap:12px;font-size:14px;color:rgba(255,255,255,0.5);line-height:1.5;"><span style="width:20px;height:20px;flex-shrink:0;background:#1a1a1a;border-radius:999px;display:flex;align-items:center;justify-content:center;font-size:10px;margin-top:1px;">✕</span>A viral clip factory chasing trends</li>
+        <li style="display:flex;align-items:flex-start;gap:12px;font-size:14px;color:rgba(255,255,255,0.5);line-height:1.5;"><span style="width:20px;height:20px;flex-shrink:0;background:#1a1a1a;border-radius:999px;display:flex;align-items:center;justify-content:center;font-size:10px;margin-top:1px;">✕</span>Motivational fluff or self-help slogans</li>
+        <li style="display:flex;align-items:flex-start;gap:12px;font-size:14px;color:rgba(255,255,255,0.5);line-height:1.5;"><span style="width:20px;height:20px;flex-shrink:0;background:#1a1a1a;border-radius:999px;display:flex;align-items:center;justify-content:center;font-size:10px;margin-top:1px;">✕</span>Surface-level Q&amp;A or gotcha moments</li>
+        <li style="display:flex;align-items:flex-start;gap:12px;font-size:14px;color:rgba(255,255,255,0.5);line-height:1.5;"><span style="width:20px;height:20px;flex-shrink:0;background:#1a1a1a;border-radius:999px;display:flex;align-items:center;justify-content:center;font-size:10px;margin-top:1px;">✕</span>Performative controversy for views</li>
+      </ul>
+    </div>
+    <div style="background:#3a5afe;border-radius:20px;padding:28px 24px;" class="blue-glow">
+      <p style="font-size:11px;font-weight:700;letter-spacing:0.12em;text-transform:uppercase;color:rgba(255,255,255,0.65);margin:0 0 20px;">Calm. Intelligent. Real.</p>
+      <ul style="list-style:none;margin:0;padding:0;display:flex;flex-direction:column;gap:14px;">
+        <li style="display:flex;align-items:flex-start;gap:12px;font-size:14px;color:#fff;line-height:1.5;"><span style="width:20px;height:20px;flex-shrink:0;background:rgba(255,255,255,0.2);border-radius:999px;display:flex;align-items:center;justify-content:center;font-size:10px;margin-top:1px;">✓</span>Careful, focused long-form conversations</li>
+        <li style="display:flex;align-items:flex-start;gap:12px;font-size:14px;color:#fff;line-height:1.5;"><span style="width:20px;height:20px;flex-shrink:0;background:rgba(255,255,255,0.2);border-radius:999px;display:flex;align-items:center;justify-content:center;font-size:10px;margin-top:1px;">✓</span>Hard questions asked with genuine respect</li>
+        <li style="display:flex;align-items:flex-start;gap:12px;font-size:14px;color:#fff;line-height:1.5;"><span style="width:20px;height:20px;flex-shrink:0;background:rgba(255,255,255,0.2);border-radius:999px;display:flex;align-items:center;justify-content:center;font-size:10px;margin-top:1px;">✓</span>Reality over narrative, truth over performance</li>
+        <li style="display:flex;align-items:flex-start;gap:12px;font-size:14px;color:#fff;line-height:1.5;"><span style="width:20px;height:20px;flex-shrink:0;background:rgba(255,255,255,0.2);border-radius:999px;display:flex;align-items:center;justify-content:center;font-size:10px;margin-top:1px;">✓</span>Episodes designed to stay valuable for years</li>
+      </ul>
+    </div>
+  </div>
+
+  <!-- Pull quote -->
+  <div class="reveal" style="margin-top:72px;text-align:center;border-top:1px solid #1a1a1a;padding-top:72px;">
+    <blockquote class="pullquote">"People deserve access to real thinking and real perspective."</blockquote>
+    <p style="font-size:12px;color:rgba(255,255,255,0.3);margin:0;">— Deep Dive</p>
+  </div>
+</section>
+
+<!-- ===================== TOPICS ===================== -->
+<section id="topics" style="background:#0a0a0a;border-top:1px solid #1a1a1a;border-bottom:1px solid #1a1a1a;" class="section-pad">
+  <div style="max-width:1200px;margin:0 auto;">
+    <div class="reveal pill" style="margin-bottom:20px;">What We Cover</div>
+    <h2 class="reveal section-h2" style="margin:0 0 14px;max-width:700px;">
+      If it changes how people<br/><span style="color:#3a5afe;">think and live, it belongs here.</span>
+    </h2>
+    <p class="reveal" style="font-size:14px;color:rgba(255,255,255,0.4);max-width:480px;line-height:1.7;margin:0 0 48px;">Six domains. Each chosen because they shape the world we actually operate in.</p>
+
+    <div class="stagger-cards cards-grid cards-grid-3">
+      <div class="ig-card card-lift">
+        <div style="font-size:28px;margin-bottom:8px;">📈</div>
+        <h3 style="font-size:16px;font-weight:700;color:#fff;margin:0 0 8px;">Business &amp; Strategy</h3>
+        <p style="font-size:13px;color:rgba(255,255,255,0.45);line-height:1.65;margin:0;">How companies, incentives and markets really work — not the PR version.</p>
+      </div>
+      <div class="ig-card card-lift">
+        <div style="font-size:28px;margin-bottom:8px;">🤖</div>
+        <h3 style="font-size:16px;font-weight:700;color:#fff;margin:0 0 8px;">Technology &amp; The Future</h3>
+        <p style="font-size:13px;color:rgba(255,255,255,0.45);line-height:1.65;margin:0;">AI, tools and systems that are reshaping how the world operates.</p>
+      </div>
+      <div class="ig-card card-lift">
+        <div style="font-size:28px;margin-bottom:8px;">🧠</div>
+        <h3 style="font-size:16px;font-weight:700;color:#fff;margin:0 0 8px;">Psychology &amp; Human Nature</h3>
+        <p style="font-size:13px;color:rgba(255,255,255,0.45);line-height:1.65;margin:0;">Why people think, decide and behave the way they do.</p>
+      </div>
+      <div class="ig-card card-lift">
+        <div style="font-size:28px;margin-bottom:8px;">🌐</div>
+        <h3 style="font-size:16px;font-weight:700;color:#fff;margin:0 0 8px;">Culture &amp; Media</h3>
+        <p style="font-size:13px;color:rgba(255,255,255,0.45);line-height:1.65;margin:0;">How narratives are created, weaponized and consumed at scale.</p>
+      </div>
+      <div class="ig-card card-lift">
+        <div style="font-size:28px;margin-bottom:8px;">⚡</div>
+        <h3 style="font-size:16px;font-weight:700;color:#fff;margin:0 0 8px;">Health &amp; Performance</h3>
+        <p style="font-size:13px;color:rgba(255,255,255,0.45);line-height:1.65;margin:0;">Mental, physical and emotional systems for operating at a high level.</p>
+      </div>
+      <div class="ig-card card-lift">
+        <div style="font-size:28px;margin-bottom:8px;">🔭</div>
+        <h3 style="font-size:16px;font-weight:700;color:#fff;margin:0 0 8px;">Society &amp; The Future</h3>
+        <p style="font-size:13px;color:rgba(255,255,255,0.45);line-height:1.65;margin:0;">Big-picture ideas that shape how we live, work and connect.</p>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- ===================== PROCESS ===================== -->
+<section id="process" class="section-pad" style="max-width:1200px;margin:0 auto;">
+  <div class="reveal pill" style="margin-bottom:20px;">The Process</div>
+  <h2 class="reveal section-h2" style="margin:0 0 48px;max-width:700px;">
+    How a Deep Dive<br/><span style="color:#3a5afe;">conversation works.</span>
+  </h2>
+
+  <div class="reveal cards-grid cards-grid-4" style="margin-bottom:16px;">
+    <div class="ig-card">
+      <p class="step-num">01 — Depth over speed</p>
+      <p style="font-size:13px;color:rgba(255,255,255,0.5);line-height:1.7;margin:0;">We go slow enough to reach real insight. No rushing to the next question before the current one is fully explored.</p>
+    </div>
+    <div class="ig-card">
+      <p class="step-num">02 — Reality over narrative</p>
+      <p style="font-size:13px;color:rgba(255,255,255,0.5);line-height:1.7;margin:0;">Data, experience and honest trade-offs over rehearsed slogans. We go beyond the script.</p>
+    </div>
+    <div class="ig-card">
+      <p class="step-num">03 — Respect over performance</p>
+      <p style="font-size:13px;color:rgba(255,255,255,0.5);line-height:1.7;margin:0;">No gotcha games. No forced hot-takes. Your thinking is treated with care and genuine curiosity.</p>
+    </div>
+    <div class="ig-card">
+      <p class="step-num">04 — Clarity over jargon</p>
+      <p style="font-size:13px;color:rgba(255,255,255,0.5);line-height:1.7;margin:0;">Complex ideas unpacked so they land — for serious audiences who deserve real explanations.</p>
+    </div>
+  </div>
+
+  <!-- Why it matters for the guest -->
+  <div class="reveal" style="background:#0d0d0d;border:1px solid #1c1c1c;border-radius:20px;padding:32px 24px;margin-top:12px;">
+    <p style="font-size:11px;font-weight:700;letter-spacing:0.12em;text-transform:uppercase;color:#3a5afe;margin:0 0 20px;">Why this matters for you</p>
+    <p style="font-size:15px;color:rgba(255,255,255,0.6);line-height:1.7;margin:0 0 24px;max-width:680px;">Deep Dive is not trying to go viral with your story. We're building a permanent record of serious thinking.</p>
+    <ul style="list-style:none;margin:0;padding:0;display:flex;flex-direction:column;gap:16px;">
+      <li style="display:flex;gap:16px;font-size:13px;color:rgba(255,255,255,0.55);line-height:1.6;"><span style="color:#3a5afe;font-weight:700;flex-shrink:0;">→</span>A rare space to articulate your real thinking without being simplified into soundbites.</li>
+      <li style="display:flex;gap:16px;font-size:13px;color:rgba(255,255,255,0.55);line-height:1.6;"><span style="color:#3a5afe;font-weight:700;flex-shrink:0;">→</span>An interviewer who has done the homework and respects your time and expertise.</li>
+      <li style="display:flex;gap:16px;font-size:13px;color:rgba(255,255,255,0.55);line-height:1.6;"><span style="color:#3a5afe;font-weight:700;flex-shrink:0;">→</span>Content that positions you as a serious voice — not clickbait or drama.</li>
+      <li style="display:flex;gap:16px;font-size:13px;color:rgba(255,255,255,0.55);line-height:1.6;"><span style="color:#3a5afe;font-weight:700;flex-shrink:0;">→</span>An episode you can stand behind and share for years.</li>
+    </ul>
+    <div style="margin-top:28px;border-left:3px solid #3a5afe;padding-left:20px;">
+      <p style="font-size:13px;color:rgba(255,255,255,0.4);line-height:1.7;margin:0;font-style:italic;">"We don't chase viral moments. We build a record of real thinking that stays valuable five years from now." — Deep Dive</p>
+    </div>
+  </div>
+</section>
+
+<!-- ===================== GUESTS ===================== -->
+<section id="guests" style="background:#0a0a0a;border-top:1px solid #1a1a1a;" class="section-pad">
+  <div style="max-width:1200px;margin:0 auto;">
+    <div class="reveal pill" style="margin-bottom:20px;">Who We Feature</div>
+    <h2 class="reveal section-h2" style="margin:0 0 14px;max-width:680px;">
+      People in the arena.<br/><span style="color:#3a5afe;">Not on the sidelines.</span>
+    </h2>
+    <p class="reveal" style="font-size:14px;color:rgba(255,255,255,0.4);max-width:480px;line-height:1.7;margin:0 0 48px;">We don't feature people for their follower count. We feature them for the quality of their thinking.</p>
+
+    <div class="reveal cards-grid cards-grid-3">
+      <div class="ig-card card-lift">
+        <div style="width:44px;height:44px;border-radius:12px;background:#3a5afe;display:flex;align-items:center;justify-content:center;margin-bottom:16px;flex-shrink:0;">
+          <svg width="22" height="22" fill="none" stroke="white" stroke-width="1.5" viewBox="0 0 24 24"><path d="M17 21v-2a4 4 0 0 0-4-4H5a4 4 0 0 0-4 4v2"/><circle cx="9" cy="7" r="4"/><path d="M23 21v-2a4 4 0 0 0-3-3.87"/><path d="M16 3.13a4 4 0 0 1 0 7.75"/></svg>
+        </div>
+        <h3 style="font-size:16px;font-weight:700;color:#fff;margin:0 0 8px;">Builders &amp; Operators</h3>
+        <p style="font-size:13px;color:rgba(255,255,255,0.45);line-height:1.65;margin:0;">People who have actually shipped, built or led something meaningful — with real decisions and real stakes.</p>
+      </div>
+      <div class="ig-card card-lift">
+        <div style="width:44px;height:44px;border-radius:12px;background:#3a5afe;display:flex;align-items:center;justify-content:center;margin-bottom:16px;flex-shrink:0;">
+          <svg width="22" height="22" fill="none" stroke="white" stroke-width="1.5" viewBox="0 0 24 24"><polygon points="12 2 15.09 8.26 22 9.27 17 14.14 18.18 21.02 12 17.77 5.82 21.02 7 14.14 2 9.27 8.91 8.26 12 2"/></svg>
+        </div>
+        <h3 style="font-size:16px;font-weight:700;color:#fff;margin:0 0 8px;">Specialists &amp; Leaders</h3>
+        <p style="font-size:13px;color:rgba(255,255,255,0.45);line-height:1.65;margin:0;">Industry experts with unique perspectives formed through years of work, not recycled talking points.</p>
+      </div>
+      <div class="ig-card card-lift">
+        <div style="width:44px;height:44px;border-radius:12px;background:#3a5afe;display:flex;align-items:center;justify-content:center;margin-bottom:16px;flex-shrink:0;">
+          <svg width="22" height="22" fill="none" stroke="white" stroke-width="1.5" viewBox="0 0 24 24"><circle cx="12" cy="12" r="10"/><path d="M9.09 9a3 3 0 0 1 5.83 1c0 2-3 3-3 3"/><line x1="12" y1="17" x2="12.01" y2="17"/></svg>
+        </div>
+        <h3 style="font-size:16px;font-weight:700;color:#fff;margin:0 0 8px;">Thinkers &amp; Operators</h3>
+        <p style="font-size:13px;color:rgba(255,255,255,0.45);line-height:1.65;margin:0;">People willing to go beyond their PR script into real decisions, failures and what they actually learned.</p>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- ===================== ARCHIVE ===================== -->
+<section class="section-pad" style="max-width:1200px;margin:0 auto;">
+  <div class="reveal pill" style="margin-bottom:20px;">The Archive</div>
+  <h2 class="reveal section-h2" style="margin:0 0 14px;max-width:700px;">
+    Built as an archive,<br/><span style="color:#3a5afe;">not just content.</span>
+  </h2>
+  <p class="reveal" style="font-size:14px;color:rgba(255,255,255,0.4);max-width:480px;line-height:1.7;margin:0 0 48px;">Each episode becomes part of a long-term library. Your episode is a permanent reference for your thinking at this exact point in your journey.</p>
+
+  <div class="reveal cards-grid cards-grid-3">
+    <div class="ig-card card-lift" style="border-color:#3a5afe;background:#0d0d0d;">
+      <p style="font-size:18px;font-weight:800;color:#3a5afe;margin:0 0 10px;letter-spacing:-0.02em;">"Signal not noise."</p>
+      <p style="font-size:13px;color:rgba(255,255,255,0.45);line-height:1.65;margin:0;">Every episode is chosen for depth, not virality. There are no filler episodes.</p>
+    </div>
+    <div class="ig-card card-lift" style="border-color:#3a5afe;background:#0d0d0d;">
+      <p style="font-size:18px;font-weight:800;color:#3a5afe;margin:0 0 10px;letter-spacing:-0.02em;">"Five years from now."</p>
+      <p style="font-size:13px;color:rgba(255,255,255,0.45);line-height:1.65;margin:0;">Episodes are designed to stay relevant and valuable long after they're recorded.</p>
+    </div>
+    <div class="ig-card card-lift" style="border-color:#3a5afe;background:#0d0d0d;">
+      <p style="font-size:18px;font-weight:800;color:#3a5afe;margin:0 0 10px;letter-spacing:-0.02em;">"Early is rare."</p>
+      <p style="font-size:13px;color:rgba(255,255,255,0.45);line-height:1.65;margin:0;">The first guests on a trusted platform become part of its foundation — and benefit from compounding credibility.</p>
+    </div>
+  </div>
+</section>
+
+<!-- ===================== CTA ===================== -->
+<section id="apply" style="background:#3a5afe;padding:80px 20px;text-align:center;position:relative;overflow:hidden;">
+  <!-- Subtle pattern -->
+  <div style="position:absolute;inset:0;background-image:linear-gradient(rgba(255,255,255,0.05) 1px,transparent 1px),linear-gradient(90deg,rgba(255,255,255,0.05) 1px,transparent 1px);background-size:60px 60px;pointer-events:none;"></div>
+  <div style="max-width:600px;margin:0 auto;position:relative;z-index:1;">
+    <div class="reveal" style="display:inline-flex;align-items:center;gap:6px;background:rgba(255,255,255,0.15);border:1px solid rgba(255,255,255,0.25);color:#fff;font-size:11px;font-weight:700;letter-spacing:0.1em;text-transform:uppercase;padding:4px 14px;border-radius:999px;margin-bottom:24px;">
+      Ready?
+    </div>
+    <h2 class="reveal cta-h2">
+      If this resonates,<br/>let's sit down and record.
+    </h2>
+    <p class="reveal" style="font-size:14px;color:rgba(255,255,255,0.75);line-height:1.7;margin:0 auto 36px;max-width:420px;">
+      We design each conversation around the parts of your expertise that matter most. You walk away with a thoughtful, well-produced piece of content you can stand behind for years.
+    </p>
+    <div class="reveal" style="display:flex;gap:14px;justify-content:center;flex-wrap:wrap;">
+      <a href="mailto:vision9business@gmail.com?subject=Guest%20Application%20%E2%80%94%20Deep%20Dive&body=Hi%20Deep%20Dive%20team%2C%0A%0AI%27d%20love%20to%20apply%20as%20a%20guest%20on%20Deep%20Dive.%0A%0AHere%27s%20a%20bit%20about%20me%3A%0A%0AName%3A%20%0AExpertise%2FBackground%3A%20%0AWhat%20I%27d%20love%20to%20discuss%3A%20%0A%0ALooking%20forward%20to%20the%20conversation." style="background:#000;color:#fff;font-size:14px;font-weight:700;padding:14px 28px;border-radius:999px;text-decoration:none;transition:background 0.2s,transform 0.15s;display:inline-flex;align-items:center;justify-content:center;min-height:48px;" onmouseover="this.style.background='#111';this.style.transform='scale(1.02)'" onmouseout="this.style.background='#000';this.style.transform='scale(1)'">Apply as Guest</a>
+      <a href="#problem" style="background:transparent;color:#fff;font-size:14px;font-weight:700;padding:14px 28px;border-radius:999px;text-decoration:none;border:1px solid rgba(255,255,255,0.4);transition:border-color 0.2s;display:inline-flex;align-items:center;justify-content:center;min-height:48px;" onmouseover="this.style.borderColor='#fff'" onmouseout="this.style.borderColor='rgba(255,255,255,0.4)'">Know More</a>
+    </div>
+    <p class="reveal" style="margin-top:40px;font-size:12px;color:rgba(255,255,255,0.45);font-style:italic;">"Deep Dive isn't trying to be everywhere. It's built to be one of the few places that actually matter."</p>
+  </div>
+</section>
+
+<!-- ===================== FOOTER ===================== -->
+<footer style="background:#000;border-top:1px solid #1a1a1a;padding:36px 20px;">
+  <div style="max-width:1200px;margin:0 auto;display:flex;flex-direction:column;gap:20px;align-items:center;text-align:center;">
+    <span class="logo-text" style="font-size:20px;font-weight:normal;color:#fff;">DEEP DIVE<sup style="font-size:8px;font-family:'Inter',sans-serif;color:#3a5afe;vertical-align:super;font-weight:700;">TM</sup></span>
+    <p style="font-size:12px;color:rgba(255,255,255,0.3);margin:0;font-style:italic;">Conversation's that matter.</p>
+    <div style="display:flex;gap:20px;flex-wrap:wrap;justify-content:center;">
+      <a href="#problem" style="font-size:12px;color:rgba(255,255,255,0.35);text-decoration:none;padding:4px 0;" onmouseover="this.style.color='#fff'" onmouseout="this.style.color='rgba(255,255,255,0.35)'">The Problem</a>
+      <a href="#topics"  style="font-size:12px;color:rgba(255,255,255,0.35);text-decoration:none;padding:4px 0;" onmouseover="this.style.color='#fff'" onmouseout="this.style.color='rgba(255,255,255,0.35)'">Topics</a>
+      <a href="#process" style="font-size:12px;color:rgba(255,255,255,0.35);text-decoration:none;padding:4px 0;" onmouseover="this.style.color='#fff'" onmouseout="this.style.color='rgba(255,255,255,0.35)'">Process</a>
+      <a href="#guests"  style="font-size:12px;color:rgba(255,255,255,0.35);text-decoration:none;padding:4px 0;" onmouseover="this.style.color='#fff'" onmouseout="this.style.color='rgba(255,255,255,0.35)'">Who We Feature</a>
+      <a href="mailto:vision9business@gmail.com?subject=Guest%20Application%20%E2%80%94%20Deep%20Dive&body=Hi%20Deep%20Dive%20team%2C%0A%0AI%27d%20love%20to%20apply%20as%20a%20guest%20on%20Deep%20Dive.%0A%0AHere%27s%20a%20bit%20about%20me%3A%0A%0AName%3A%20%0AExpertise%2FBackground%3A%20%0AWhat%20I%27d%20love%20to%20discuss%3A%20%0A%0ALooking%20forward%20to%20the%20conversation." style="font-size:12px;color:#3a5afe;text-decoration:none;padding:4px 0;font-weight:600;" onmouseover="this.style.color='#fff'" onmouseout="this.style.color='#3a5afe'">Apply as Guest →</a>
+    </div>
+    <p style="font-size:11px;color:rgba(255,255,255,0.2);margin:0;">© 2026 Deep Dive. All rights reserved.</p>
+  </div>
+</footer>
+
+<!-- ===================== JS ===================== -->
+<script>
+  // Responsive nav show/hide
+  function applyBreakpoint() {
+    const w = window.innerWidth;
+    const desktopNav = document.getElementById('desktop-nav');
+    const navListen = document.getElementById('nav-listen');
+    const hamburger = document.getElementById('hamburger');
+
+    if (w >= 1024) {
+      desktopNav.style.display = 'flex';
+      hamburger.style.display = 'none';
+    } else {
+      desktopNav.style.display = 'none';
+      hamburger.style.display = 'flex';
+    }
+    if (w >= 640) {
+      navListen.style.display = 'flex';
+    } else {
+      navListen.style.display = 'none';
+    }
+  }
+  applyBreakpoint();
+  window.addEventListener('resize', applyBreakpoint);
+
+  // Navbar scroll
+  window.addEventListener('scroll', () => {
+    const nav = document.getElementById('navbar');
+    if (window.scrollY > 24) nav.classList.add('scrolled');
+    else nav.classList.remove('scrolled');
+  }, { passive: true });
+
+  // Mobile menu
+  let menuOpen = false;
+  function toggleMenu() {
+    menuOpen = !menuOpen;
+    const drawer  = document.getElementById('mobile-drawer');
+    const overlay = document.getElementById('mobile-overlay');
+    const iconMenu = document.getElementById('icon-menu');
+    const iconX    = document.getElementById('icon-x');
+    const links    = document.querySelectorAll('#drawer-links a');
+    const cta      = document.getElementById('drawer-cta');
+
+    if (menuOpen) {
+      drawer.style.transform  = 'translateX(0)';
+      overlay.style.opacity   = '1';
+      overlay.style.pointerEvents = 'auto';
+      iconMenu.style.opacity  = '0'; iconMenu.style.transform = 'rotate(90deg) scale(0.5)';
+      iconX.style.opacity     = '1'; iconX.style.transform    = 'rotate(0deg) scale(1)';
+      document.body.style.overflow = 'hidden';
+      links.forEach((link, i) => {
+        setTimeout(() => { link.style.transform = 'translateX(0)'; link.style.opacity = '1'; }, 100 + i * 60);
+      });
+      setTimeout(() => { cta.style.transform = 'translateX(0)'; cta.style.opacity = '1'; }, 380);
+    } else {
+      drawer.style.transform  = 'translateX(100%)';
+      overlay.style.opacity   = '0';
+      overlay.style.pointerEvents = 'none';
+      iconMenu.style.opacity  = '1'; iconMenu.style.transform = 'rotate(0deg) scale(1)';
+      iconX.style.opacity     = '0'; iconX.style.transform    = 'rotate(-90deg) scale(0.5)';
+      document.body.style.overflow = '';
+      links.forEach(link => { link.style.transform = 'translateX(32px)'; link.style.opacity = '0'; });
+      cta.style.transform = 'translateX(32px)'; cta.style.opacity = '0';
+    }
+  }
+
+  // Close menu on Escape
+  document.addEventListener('keydown', (e) => {
+    if (e.key === 'Escape' && menuOpen) toggleMenu();
+  });
+
+  // Scroll reveal
+  const obs = new IntersectionObserver(entries => {
+    entries.forEach(e => {
+      if (e.isIntersecting) {
+        e.target.classList.add('visible');
+        obs.unobserve(e.target);
+      }
+    });
+  }, { threshold: 0.08, rootMargin: '0px 0px -40px 0px' });
+  document.querySelectorAll('.reveal').forEach(el => obs.observe(el));
+
+  // ── Stagger card observer ──
+  const staggerObs = new IntersectionObserver(entries => {
+    entries.forEach(e => {
+      if (e.isIntersecting) {
+        e.target.classList.add('visible');
+        staggerObs.unobserve(e.target);
+      }
+    });
+  }, { threshold: 0.06, rootMargin: '0px 0px -30px 0px' });
+  document.querySelectorAll('.stagger-cards').forEach(el => staggerObs.observe(el));
+
+  // ── Scroll progress bar ──
+  const scrollBar = document.getElementById('scroll-bar');
+  window.addEventListener('scroll', () => {
+    const scrollTop = window.scrollY;
+    const docHeight = document.documentElement.scrollHeight - window.innerHeight;
+    const pct = docHeight > 0 ? (scrollTop / docHeight) * 100 : 0;
+    scrollBar.style.width = pct + '%';
+  }, { passive: true });
+
+  // ── Custom cursor glow (desktop only) ──
+  const cursorGlow = document.getElementById('cursor-glow');
+  if (window.matchMedia('(pointer: fine)').matches) {
+    document.addEventListener('mousemove', e => {
+      cursorGlow.style.left = e.clientX + 'px';
+      cursorGlow.style.top  = e.clientY + 'px';
+    });
+  } else {
+    cursorGlow.style.display = 'none';
+  }
+
+  // ── Button ripple effect ──
+  function addRipple(e) {
+    const el = e.currentTarget;
+    const rect = el.getBoundingClientRect();
+    const size = Math.max(rect.width, rect.height);
+    const x = (e.touches ? e.touches[0].clientX : e.clientX) - rect.left - size / 2;
+    const y = (e.touches ? e.touches[0].clientY : e.clientY) - rect.top  - size / 2;
+    const ripple = document.createElement('span');
+    ripple.className = 'ripple-circle';
+    ripple.style.cssText = `width:${size}px;height:${size}px;left:${x}px;top:${y}px;`;
+    el.appendChild(ripple);
+    ripple.addEventListener('animationend', () => ripple.remove());
+  }
+  document.querySelectorAll('.btn-blue, .ripple-host, a[href^="mailto"], button').forEach(el => {
+    el.classList.add('ripple-host');
+    el.addEventListener('click', addRipple);
+    el.addEventListener('touchstart', addRipple, { passive: true });
+  });
+</script>
+</body>
+</html>
